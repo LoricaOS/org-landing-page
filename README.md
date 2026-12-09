@@ -3,7 +3,7 @@
 The marketing landing page for **[LoricaOS](https://github.com/LoricaOS)** — served
 at **[loricaos.org](https://loricaos.org)** via GitHub Pages.
 
-Static HTML/CSS, no build step. Dark, monochrome design matching the LoricaOS brand.
+Static HTML/CSS with a small browser demo. Dark, monochrome design matching the LoricaOS brand.
 
 ## Layout
 
@@ -13,7 +13,7 @@ style.css       the styling (dark, frosted-glass, responsive)
 assets/         logo.png, wallpaper.png, favicon.png, icon-square.png
 CNAME           the custom domain (loricaos.org)
 .nojekyll       tells Pages to serve files verbatim (no Jekyll processing)
-.github/workflows/deploy.yml   publishes the repo root to GitHub Pages on every push to main
+.github/workflows/deploy.yml   stages and publishes static files on pushes to main
 ```
 
 ## Screenshots
@@ -37,13 +37,31 @@ and replace that `<figure class="shot">…</figure>` with `<img class="shot" src
 
 ## Deploying
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which publishes the repo
-root to GitHub Pages. **One-time setup in repo Settings → Pages: set _Source_ to
+Pushing to `main` runs `.github/workflows/deploy.yml`, which publishes the staged site
+to GitHub Pages. **One-time setup in repo Settings → Pages: set _Source_ to
 _GitHub Actions_.** DNS for `loricaos.org` is configured separately (an `A`/`ALIAS`
 to GitHub Pages plus a `CNAME` for `www`); the `CNAME` file here claims the domain.
 
 ## Local preview
 
 ```sh
-python3 -m http.server 8000   # then open http://localhost:8000
+bash tools/build-pages.sh
+python3 -m http.server 8000 --directory _site   # then open http://localhost:8000
 ```
+
+## Browser demo
+
+The home-page **Try LoricaOS** link opens `/try/`. It boots the unmodified,
+pinned x86-64 LoricaOS 1.6.2 desktop image using v86_64. The page does not
+download the emulator or ISO until the visitor clicks **Boot LoricaOS**.
+The VM is offline and reset by stopping or closing its frame.
+
+Run `bash tools/build-pages.sh` then `python3 -m http.server 8000 --directory _site`
+for a full local preview. Pages deploys only the staged `_site/` directory.
+
+The build fetches its runtime, firmware and ISO with checked SHA-256 digests
+and serves them on the same origin. When updating the emulator, verify the
+options and boot signals in `try/vm.js` against the new bundle; the minified API
+names are not stable. Keep the matching BIOS source and license notice links
+in `try/index.html` if the firmware changes. Re-test a cold boot, terminal input,
+and stop/reboot before changing the hashes.

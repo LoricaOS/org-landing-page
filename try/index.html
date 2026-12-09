@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try LoricaOS in your browser</title>
+<meta name="description" content="Boot the LoricaOS live desktop in your browser. Nothing to install.">
+<link rel="canonical" href="https://loricaos.org/try/">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="try.css">
+<script src="try.js" defer></script>
+</head>
+<body>
+<header class="nav">
+  <a class="nav__brand" href="../" aria-label="LoricaOS home"><img src="../assets/logo.png" height="26" alt="LoricaOS"></a>
+  <a class="back" href="../#download">Get the ISO ↗</a>
+</header>
+<main class="demo">
+  <div class="intro">
+    <p class="eyebrow">Live desktop · x86-64</p>
+    <h1>Try LoricaOS.</h1>
+    <p class="desc">Boot the real desktop right here. Nothing to install, and nothing you do in the demo is saved.</p>
+  </div>
+  <div class="console">
+    <div class="console-bar">
+      <span id="state" role="status">Ready to boot</span>
+      <div class="console-actions">
+        <button type="button" id="stop" class="small" hidden>Stop</button>
+        <button type="button" id="expand" class="small" hidden>Fullscreen</button>
+      </div>
+    </div>
+    <div class="viewport" id="viewport">
+      <div class="idle" id="idle">
+        <img src="../assets/shot-desktop.png" alt="" width="1280" height="800">
+        <div class="launch">
+          <button type="button" id="boot" class="btn btn--primary">Boot LoricaOS</button>
+          <span>About 49 MB · LoricaOS 1.6.2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="guide">
+    <p><strong>First thing to try</strong><br>Click into the desktop. Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> to open a terminal, or open an app from the dock.</p>
+    <p><strong>Good to know</strong><br>Best on a desktop browser with a keyboard and mouse. Press <kbd>Esc</kbd> to release the mouse. The guest is offline.</p>
+  </div>
+  <footer class="credits">
+    Powered by <a href="https://github.com/portlandhodl/v86_64">v86_64</a> (<a href="V86-LICENSE.txt">license</a>) and <a href="https://github.com/coreboot/seabios/tree/rel-1.16.2">SeaBIOS</a> (<a href="SEABIOS-LICENSE.txt">license</a>).
+    <a href="https://github.com/LoricaOS/LoricaOS/releases/tag/v1.6.2">LoricaOS release and source</a>.
+  </footer>
+  <noscript><p>JavaScript and WebAssembly are required to run the desktop in this page.</p></noscript>
+</main>
+</body>
+</html>
