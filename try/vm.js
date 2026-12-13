@@ -14,7 +14,7 @@ new ResizeObserver(fitScreen).observe(guest);
 new MutationObserver(fitScreen).observe(canvas, {attributeFilter: ["width", "height"]});
 fitScreen();
 const lib = document.createElement("script");
-lib.src = "runtime/v86_all.js";
+lib.src = "runtime/v86.js";
 lib.onerror = () => notify("error");
 lib.onload = () => {
     try {
@@ -33,9 +33,14 @@ lib.onload = () => {
             Yk: true,
         });
         let line = "";
+        let shell = false, dock = false;
         vm.u.register("serial0-output-byte", byte => {
             if (byte === 10) {
-                if (line.includes("[SHELL] ready")) notify("ready");
+                if (!shell || !dock) {
+                    shell ||= line.includes("[SHELL] ready");
+                    dock ||= line.includes("[DOCK] ready");
+                    if (shell && dock) notify("ready");
+                }
                 line = "";
             } else if (line.length < 2048) line += String.fromCharCode(byte);
         });
@@ -61,4 +66,13 @@ lib.onload = () => {
     } catch { notify("error"); }
 };
 window.addEventListener("unhandledrejection", () => notify("error"));
+// The emulator normally owns Tab. Give keyboard users a way back to the page.
+window.addEventListener("keydown", event => {
+    if (event.key === "Escape" && event.shiftKey) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        document.exitPointerLock?.();
+        notify("release");
+    }
+}, true);
 document.head.append(lib);
