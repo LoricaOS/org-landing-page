@@ -51,17 +51,22 @@ python3 -m http.server 8000 --directory _site   # then open http://localhost:800
 
 ## Browser demo
 
-The home-page **Try LoricaOS** link opens `/try/`. It boots the unmodified,
-pinned x86-64 LoricaOS 1.6.2 desktop image using v86_64. The page does not
-download the emulator or ISO until the visitor clicks **Boot LoricaOS**.
-The VM is offline and reset by stopping or closing its frame.
+The home-page **Try in browser** link opens `/try/` with **2.0.0 Alpha 1**
+selected. Use `/try/?version=1.6.2` to open **1.6.2 “Stable”** directly.
+Only clicking **Boot LoricaOS** downloads the emulator and the selected ISO.
+The guest runs offline. Stop discards its state and allows switching versions.
 
-Run `bash tools/build-pages.sh` then `python3 -m http.server 8000 --directory _site`
-for a full local preview. Pages deploys only the staged `_site/` directory.
+Pages deploys only `_site/`. The build embeds the small first-party styles
+and scripts in each HTML document so an empty stylesheet response can't
+leave the page unstyled. Edit the original CSS and JS, not `_site/`.
+For an offline build, set `RUNTIME_DIR` to a directory containing the original
+`v86_all.js`, `v86.wasm`, `seabios.bin`, `vgabios.bin`, `desktop-2.0.0-alpha.1.iso`
+and `desktop.iso` (1.6.2).
 
-The build fetches its runtime, firmware and ISO with checked SHA-256 digests
+The build fetches its runtime, firmware and ISOs with checked SHA-256 digests
 and serves them on the same origin. When updating the emulator, verify the
 options and boot signals in `try/vm.js` against the new bundle; the minified API
 names are not stable. Keep the matching BIOS source and license notice links
-in `try/index.html` if the firmware changes. Re-test a cold boot, terminal input,
-and stop/reboot before changing the hashes.
+in `try/index.html` if the firmware changes. Test both versions: verify the
+poster and release links, cold boot, run `pwd` in Quick Terminal, then use
+Shift+Esc and Stop before booting the other version.

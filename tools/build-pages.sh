@@ -3,10 +3,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 # Explicit allowlist: do not publish Git metadata, remote source or test files.
 mkdir -p _site/try/runtime
-cp index.html style.css nav.js community.css community.js CNAME _site/
+cp style.css nav.js community.css community.js CNAME _site/
 touch _site/.nojekyll
 cp -R assets _site/
-cp try/*.html try/*.js try/*.css _site/try/
+cp try/*.js try/*.css _site/try/
+python3 tools/assemble-pages.py
 
 check() {
     printf '%s  %s\n' "$1" "$2" | shasum -a 256 -c --status
@@ -50,5 +51,6 @@ fi
 asset v86.wasm fc9e655c68eaf8aed50ccf987897bfb211ae793832b498a6d9c6a4733618ad2b "$em/build/v86.wasm"
 asset seabios.bin 73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98 "$source/bios/seabios.bin"
 asset vgabios.bin a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880 "$source/bios/vgabios.bin"
+asset desktop-2.0.0-alpha.1.iso 413accfe047aa3c9d386b8da9f120a3e427284d751235abe50bc05159f49cabc https://github.com/LoricaOS/LoricaOS/releases/download/v2.0.0-alpha.1/loricaos-desktop-2.0.0-alpha.1.iso
 asset desktop.iso 01536bf20e73adba890ab9aa810f4180a7e6da21aef29a923a2cf046bc9dd33e https://github.com/LoricaOS/LoricaOS/releases/download/v1.6.2/loricaos-desktop-1.6.2.iso
 cp try/V86-LICENSE.txt try/SEABIOS-LICENSE.txt _site/try/

@@ -2,6 +2,10 @@
 const guest = document.querySelector("#guest");
 const canvas = guest.querySelector("canvas");
 const notify = (loricaDemo, detail) => parent.postMessage({ loricaDemo, detail }, location.origin);
+// Only the two images verified by build-pages.sh may be mounted. Keep the
+// original 1.6.2 URL so returning visitors can reuse their cached image.
+const version = new URLSearchParams(location.search).get("version");
+const image = version === "1.6.2" ? "runtime/desktop.iso" : "runtime/desktop-2.0.0-alpha.1.iso";
 
 function fitScreen() {
     if (!canvas.width || !canvas.height) return;
@@ -24,7 +28,7 @@ lib.onload = () => {
             sk: "runtime/v86.wasm",
             Sb: { url: "runtime/seabios.bin" },
             Ue: { url: "runtime/vgabios.bin" },
-            $a: { url: "runtime/desktop.iso" },
+            $a: { url: image },
             Ia: 512 * 1024 * 1024,
             La: 16 * 1024 * 1024,
             Ab: true,
@@ -46,7 +50,7 @@ lib.onload = () => {
         });
         let lastPercent = -1;
         vm.u.register("download-progress", event => {
-            if (!event.gh?.endsWith("/desktop.iso") || !(event.total > 0)) return;
+            if (event.gh !== image || !(event.total > 0)) return;
             const percent = Math.min(100, Math.floor(10 * event.loaded / event.total) * 10);
             if (percent > lastPercent) {
                 lastPercent = percent;

@@ -6,17 +6,46 @@ const boot = document.querySelector("#boot");
 const stop = document.querySelector("#stop");
 const expand = document.querySelector("#expand");
 const panel = document.querySelector("#console");
+const versions = document.querySelector("#versions");
+const controls = document.querySelector(".controls");
+const poster = document.querySelector("#poster");
+const release = document.querySelector("#release");
+const size = document.querySelector("#size");
 let frame, deadline, loading = false;
 
-boot.hidden = false;
+const requested = new URLSearchParams(location.search).get("version");
+const choices = [...versions.querySelectorAll("input")];
+let selected = choices.find(input => input.value === requested) || choices.find(input => input.defaultChecked);
+selected.checked = true;
+
+function versionName() {
+    return selected.labels[0].textContent.trim();
+}
+
+function updateVersion() {
+    poster.src = `../assets/demo-${selected.value}.webp`;
+    size.textContent = `About ${selected.dataset.size} MB · No installation`;
+    release.href = `https://github.com/LoricaOS/LoricaOS/releases/tag/v${selected.value}`;
+    release.textContent = `${versionName()} release notes`;
+    document.querySelector("#download").href = release.href;
+    state.textContent = "Ready to boot";
+}
+
+versions.addEventListener("change", event => {
+    selected = event.target;
+    updateVersion();
+});
+updateVersion();
+boot.hidden = size.hidden = versions.hidden = false;
+
 function reset(message) {
     clearTimeout(deadline);
     panel.classList.remove("running");
     frame?.remove();
     frame = null;
     loading = false;
-    idle.hidden = false;
-    stop.hidden = expand.hidden = true;
+    idle.hidden = versions.hidden = false;
+    controls.hidden = true;
     state.textContent = message;
     if (document.fullscreenElement === panel) document.exitFullscreen();
     boot.focus({ preventScroll: true });
@@ -31,11 +60,11 @@ boot.addEventListener("click", () => {
     state.textContent = "Loading demo files…";
     frame = document.createElement("iframe");
     frame.className = "demo-frame";
-    frame.title = "Interactive LoricaOS live desktop";
+    frame.title = `LoricaOS ${versionName()} live desktop`;
     frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-pointer-lock");
-    frame.src = "vm.html";
-    idle.hidden = true;
-    stop.hidden = false;
+    frame.src = `vm.html?version=${encodeURIComponent(selected.value)}`;
+    idle.hidden = versions.hidden = true;
+    controls.hidden = false;
     expand.hidden = !document.fullscreenEnabled;
     viewport.append(frame);
     stop.focus({ preventScroll: true });
@@ -69,7 +98,7 @@ window.addEventListener("message", event => {
         loading = false;
         clearTimeout(deadline);
         panel.classList.add("running");
-        state.textContent = "Desktop ready";
+        state.textContent = `Desktop ready · ${versionName()}`;
         break;
     case "release": stop.focus(); break;
     case "error": reset("Couldn’t load the demo. Try again or download the ISO."); break;
